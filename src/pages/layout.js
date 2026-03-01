@@ -338,6 +338,43 @@ export function createLayout(title, content, additionalScripts = '', metaDescrip
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: 1rem;
+    }
+
+    .lang-btn {
+      padding: 0.4rem 0.8rem;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 0.375rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .lang-btn:hover {
+      background: var(--bg-light);
+    }
+
+    .lang-btn.active {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    @media (max-width: 768px) {
+      .lang-switcher {
+        margin-left: 0;
+        margin-right: 1rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -349,6 +386,7 @@ export function createLayout(title, content, additionalScripts = '', metaDescrip
 
   ${createFooter()}
 
+  <script src="/js/i18n.js"></script>
   <script>
     /**
      * Main JavaScript file for B2B Website
@@ -545,6 +583,32 @@ export function createLayout(title, content, additionalScripts = '', metaDescrip
     // Load settings on page load
     loadWebsiteSettings();
 
+    // Language switcher functionality
+    function updateLanguageSwitcher() {
+      const currentLang = i18n.getLanguage();
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.getAttribute('data-lang') === currentLang) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const lang = this.getAttribute('data-lang');
+        i18n.setLanguage(lang);
+        updateLanguageSwitcher();
+      });
+    });
+
+    // Initialize language on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      i18n.updatePageContent();
+      updateLanguageSwitcher();
+    });
+
     // Export for use in other scripts
     window.API = API;
     window.validateEmail = validateEmail;
@@ -560,17 +624,23 @@ function createNavbar() {
   <nav class="navbar">
     <div class="nav-container">
       <a href="/" class="logo">GlobalMart</a>
-      <div class="menu-toggle">
-        <span></span>
-        <span></span>
-        <span></span>
+      <div style="display: flex; align-items: center; gap: 2rem;">
+        <div class="menu-toggle">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="/" class="nav-link" data-i18n="nav.home">Home</a></li>
+          <li><a href="/products" class="nav-link" data-i18n="nav.products">Products</a></li>
+          <li><a href="/about" class="nav-link" data-i18n="nav.about">About</a></li>
+          <li><a href="/contact" class="nav-link" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+        <div class="lang-switcher">
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
       </div>
-      <ul class="nav-menu">
-        <li><a href="/" class="nav-link">Home</a></li>
-        <li><a href="/products" class="nav-link">Products</a></li>
-        <li><a href="/about" class="nav-link">About</a></li>
-        <li><a href="/contact" class="nav-link">Contact</a></li>
-      </ul>
     </div>
   </nav>`;
 }
@@ -580,28 +650,28 @@ function createFooter() {
   <footer class="footer">
     <div class="footer-content">
       <div class="footer-section">
-        <h3>About Us</h3>
-        <p>Leading provider of high-quality industrial products and solutions worldwide.</p>
+        <h3 data-i18n="footer.aboutUs">About Us</h3>
+        <p data-i18n="footer.aboutDesc">Leading provider of high-quality industrial products and solutions worldwide.</p>
       </div>
       <div class="footer-section">
-        <h3>Quick Links</h3>
+        <h3 data-i18n="footer.quickLinks">Quick Links</h3>
         <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/products">Products</a></li>
-          <li><a href="/about">About Us</a></li>
-          <li><a href="/contact">Contact</a></li>
+          <li><a href="/" data-i18n="nav.home">Home</a></li>
+          <li><a href="/products" data-i18n="nav.products">Products</a></li>
+          <li><a href="/about" data-i18n="nav.about">About</a></li>
+          <li><a href="/contact" data-i18n="nav.contact">Contact</a></li>
         </ul>
       </div>
       <div class="footer-section">
-        <h3>Contact Info</h3>
+        <h3 data-i18n="footer.contactInfo">Contact Info</h3>
         <ul>
-          <li>Email: info@example.com</li>
-          <li>Phone: +1 234 567 8900</li>
-          <li>Address: 123 Business St, City, Country</li>
+          <li><span data-i18n="footer.email">Email</span>: info@example.com</li>
+          <li><span data-i18n="footer.phone">Phone</span>: +1 234 567 8900</li>
+          <li><span data-i18n="footer.address">Address</span>: 123 Business St, City, Country</li>
         </ul>
       </div>
       <div class="footer-section">
-        <h3>Follow Us</h3>
+        <h3 data-i18n="footer.followUs">Follow Us</h3>
         <ul>
           <li><a href="#" target="_blank">LinkedIn</a></li>
           <li><a href="#" target="_blank">Facebook</a></li>
@@ -610,7 +680,7 @@ function createFooter() {
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; ${new Date().getFullYear()} B2B Product Exhibition. All rights reserved. | <a href="/admin" style="color: var(--accent-color); text-decoration: none; margin-left: 1rem;">Admin Login</a></p>
+      <p>&copy; ${new Date().getFullYear()} B2B Product Exhibition. <span data-i18n="footer.allRightsReserved">All rights reserved.</span> | <a href="/admin" style="color: var(--accent-color); text-decoration: none; margin-left: 1rem;" data-i18n="footer.adminLogin">Admin Login</a></p>
     </div>
   </footer>`;
 }

@@ -9,10 +9,21 @@ import { aboutPage } from './about';
 import { contactPage } from './contact';
 import { adminLoginPage } from './admin-login';
 import { adminDashboard } from './admin-dashboard';
+import { getI18nScript } from './i18n-inline';
 
 export async function handlePageRequest(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
+
+  // Serve i18n.js file
+  if (path === '/js/i18n.js') {
+    return new Response(getI18nScript(), {
+      headers: {
+        'Content-Type': 'application/javascript; charset=UTF-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  }
 
   // Serve image files
   if (path.startsWith('/images/')) {
